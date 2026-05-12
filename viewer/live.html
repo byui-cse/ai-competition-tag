@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BYU-I Capture the Flag — Live Play</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ── Responsive layout (inline to ensure fresh delivery) ── */
+    :root { --chat-w: 260px; }
+    #sidebar-main { display: contents; }
+    #chat-log {
+      display: flex; flex-direction: column; gap: 2px;
+      max-height: 200px; overflow-y: auto; padding-right: 2px;
+    }
+    @media (min-width: 1100px) {
+      #sidebar {
+        width: calc(var(--sidebar-w) + var(--panel-gap) + var(--chat-w));
+        flex-direction: row; overflow-y: hidden; align-items: stretch;
+      }
+      #sidebar-main {
+        display: flex; flex-direction: column; gap: var(--panel-gap);
+        width: var(--sidebar-w); flex-shrink: 0; overflow-y: auto;
+      }
+      #event-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+      #event-log   { max-height: none; flex: 1; }
+      #chat-panel  { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+      #chat-log    { max-height: none; flex: 1; }
+    }
+  </style>
+  <style>
+    /* ── Live-mode-specific styles ── */
+
+    #status-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    #conn-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #6e7681;
+      flex-shrink: 0;
+      transition: background 0.3s;
+    }
+    #conn-dot.connected    { background: var(--green); }
+    #conn-dot.disconnected { background: var(--red); }
+
+    #turn-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      margin-top: 5px;
+    }
+
+    /* Keyboard hint panel */
+    #controls-hint {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .key-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .key-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 20px;
+      padding: 0 5px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      font-size: 11px;
+      font-family: 'Consolas', 'SF Mono', monospace;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: background 0.08s, border-color 0.08s, color 0.08s;
+    }
+
+    .key-badge.pressed {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0d1117;
+    }
+
+    /* Chat input row */
+    #chat-input-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    #chat-input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 12px;
+      padding: 5px 8px;
+      outline: none;
+    }
+    #chat-input:focus {
+      border-color: var(--accent);
+    }
+
+    #chat-send {
+      background: var(--accent);
+      border: none;
+      border-radius: var(--radius);
+      color: #0d1117;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+    #chat-send:hover {
+      opacity: 0.85;
+    }
+
+    /* Game-over banner */
+    #game-over-banner {
+      display: none;
+      background: rgba(240, 180, 41, 0.1);
+      border: 1px solid rgba(240, 180, 41, 0.4);
+      border-radius: var(--radius);
+      padding: 12px;
+      text-align: center;
+    }
+    #game-over-banner.visible { display: block; }
+
+    #game-over-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    #final-scores {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+    }
+
+    .final-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .final-rank {
+      width: 18px;
+      text-align: right;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .final-name {
+      flex: 1;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .final-score {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: var(--text);
+      min-width: 36px;
+      text-align: right;
+    }
+
+    .final-row.you .final-name { color: var(--accent); }
+  </style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ── Left: game canvas ── -->
+  <div id="canvas-container">
+    <canvas id="game-canvas"></canvas>
+    <div id="loading-overlay">
+      <div id="loading-message">Connecting to live game…</div>
+    </div>
+  </div>
+
+  <!-- ── Right: sidebar ── -->
+  <div id="sidebar">
+
+    <!-- sidebar-main: transparent at narrow, becomes a flex column at wide -->
+    <div id="sidebar-main">
+
+    <div id="title">🏳 BYU-I Capture the Flag — Live</div>
+
+    <!-- Status + turn counter -->
+    <div class="panel">
+      <div id="status-row">
+        <div id="conn-dot"></div>
+        <span id="conn-label">Connecting…</span>
+      </div>
+      <div id="turn-label">Turn — / —</div>
+    </div>
+
+    <!-- Scoreboard -->
+    <div class="panel" id="scoreboard-panel">
+      <div class="panel-header">Scoreboard</div>
+      <div id="scoreboard"></div>
+    </div>
+
+    <!-- Keyboard controls + chat input -->
+    <div class="panel" id="controls-panel">
+      <div class="panel-header">Controls</div>
+      <div id="controls-hint">
+        <div class="key-row">
+          <span class="key-badge" id="key-w">W</span>
+          <span class="key-badge" id="key-up">↑</span>
+          <span>Move up</span>
+        </div>
+        <div class="key-row">
+          <span class="key-badge" id="key-s">S</span>
+          <span class="key-badge" id="key-down">↓</span>
+          <span>Move down</span>
+        </div>
+        <div class="key-row">
+          <span class="key-badge" id="key-a">A</span>
+          <span class="key-badge" id="key-left">←</span>
+          <span>Move left</span>
+        </div>
+        <div class="key-row">
+          <span class="key-badge" id="key-d">D</span>
+          <span class="key-badge" id="key-right">→</span>
+          <span>Move right</span>
+        </div>
+      </div>
+      <!-- Chat input -->
+      <div id="chat-input-row">
+        <input type="text" id="chat-input" placeholder="Send a message…" maxlength="120" />
+        <button id="chat-send">Send</button>
+      </div>
+    </div>
+
+    <!-- Options -->
+    <div class="panel" id="options-panel">
+      <div class="panel-header">Options</div>
+      <label class="option-row">
+        <input type="checkbox" id="chk-labels" checked />
+        Show agent labels
+      </label>
+      <label class="option-row">
+        <input type="checkbox" id="chk-sound" />
+        Enable sound
+      </label>
+    </div>
+
+    <!-- Game-over banner (hidden until game ends) -->
+    <div id="game-over-banner">
+      <div id="game-over-title">🏁 Game Over</div>
+      <div id="final-scores"><!-- populated by live.js --></div>
+    </div>
+
+    <!-- Event log -->
+    <div class="panel" id="event-panel">
+      <div class="panel-header">Events</div>
+      <div id="event-log"></div>
+    </div>
+
+    </div><!-- /sidebar-main -->
+
+    <!-- Chat log — stays at bottom on narrow, becomes right column on wide -->
+    <div class="panel" id="chat-panel">
+      <div class="panel-header">Chat</div>
+      <div id="chat-log"></div>
+    </div>
+
+  </div><!-- /sidebar -->
+
+</div><!-- /app -->
+
+<script src="live.js"></script>
+</body>
+</html>

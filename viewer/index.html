@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BYU-I Capture the Flag — Replay Viewer</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ── Responsive layout (inline to ensure fresh delivery) ── */
+    :root { --chat-w: 260px; }
+    #sidebar-main { display: contents; }
+    #chat-log {
+      display: flex; flex-direction: column; gap: 2px;
+      max-height: 200px; overflow-y: auto; padding-right: 2px;
+    }
+    @media (min-width: 1100px) {
+      #sidebar {
+        width: calc(var(--sidebar-w) + var(--panel-gap) + var(--chat-w));
+        flex-direction: row; overflow-y: hidden; align-items: stretch;
+      }
+      #sidebar-main {
+        display: flex; flex-direction: column; gap: var(--panel-gap);
+        width: var(--sidebar-w); flex-shrink: 0; overflow-y: auto;
+      }
+      #event-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+      #event-log   { max-height: none; flex: 1; }
+      #chat-panel  { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+      #chat-log    { max-height: none; flex: 1; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Demo mode: game indicator badge with navigation ── -->
+<div id="demo-indicator" class="hidden">
+  <button id="demo-nav-prev" title="Previous game">&#x2039;</button>
+  <span id="demo-indicator-label">Game 1 of 1</span>
+  <button id="demo-nav-next" title="Next game">&#x203A;</button>
+</div>
+
+<!-- ── Demo mode: pre-game title screen ── -->
+<div id="demo-title-screen" class="hidden">
+  <div id="demo-title-card">
+    <div id="demo-title-game-label">Game 1 of 1</div>
+    <div id="demo-title-matchup">Agent A vs. Agent B</div>
+    <div id="demo-title-progress-track"><div id="demo-title-progress-bar"></div></div>
+  </div>
+</div>
+
+<!-- ── Demo mode: end-of-game score popup ── -->
+<div id="demo-popup" class="hidden">
+  <div id="demo-popup-card">
+    <div id="demo-winner-text"></div>
+    <div id="demo-game-label">Game 1 of 1</div>
+    <div class="demo-popup-title">🏳 Final Scores</div>
+    <div id="demo-scores"></div>
+    <div id="demo-progress-track"><div id="demo-progress-bar"></div></div>
+    <div id="demo-next-label">Next game in 5…</div>
+  </div>
+</div>
+
+<div id="app">
+
+  <!-- ── Left: game canvas ── -->
+  <div id="canvas-container">
+    <canvas id="game-canvas"></canvas>
+    <div id="loading-overlay">
+      <div id="loading-message">Loading replay…</div>
+    </div>
+  </div>
+
+  <!-- ── Right: sidebar ── -->
+  <div id="sidebar">
+
+    <!-- sidebar-main: transparent at narrow, becomes a flex column at wide -->
+    <div id="sidebar-main">
+
+    <div id="title">🏳 BYU-I Capture the Flag</div>
+
+    <!-- Scoreboard -->
+    <div class="panel" id="scoreboard-panel">
+      <div class="panel-header">Scoreboard</div>
+      <div id="scoreboard"><!-- populated by viewer.js --></div>
+    </div>
+
+    <!-- Playback controls -->
+    <div class="panel" id="controls-panel">
+      <div class="panel-header">Controls</div>
+
+      <div id="transport">
+        <button id="btn-first"  title="First turn (Home)">&#x23EE;</button>
+        <button id="btn-prev"   title="Step back (←)">&#x23EA;</button>
+        <button id="btn-play"   title="Play / Pause (Space)">&#x25B6;</button>
+        <button id="btn-next"   title="Step forward (→)">&#x23E9;</button>
+        <button id="btn-last"   title="Last turn (End)">&#x23ED;</button>
+      </div>
+
+      <div id="turn-info">
+        <span id="turn-label">Turn — / —</span>
+      </div>
+
+      <input id="turn-slider" type="range" min="0" max="0" value="0" />
+
+      <div id="speed-row">
+        <span class="speed-label">Speed</span>
+        <div id="speed-buttons">
+          <button class="speed-btn" data-speed="0.5">0.5×</button>
+          <button class="speed-btn active" data-speed="1">1×</button>
+          <button class="speed-btn" data-speed="2">2×</button>
+          <button class="speed-btn" data-speed="5">5×</button>
+          <button class="speed-btn" data-speed="10">10×</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Options -->
+    <div class="panel" id="options-panel">
+      <div class="panel-header">Options</div>
+      <label class="option-row">
+        <input type="checkbox" id="chk-labels" checked />
+        Show agent labels
+      </label>
+      <label class="option-row">
+        <input type="checkbox" id="chk-sound" />
+        Enable sound
+      </label>
+    </div>
+
+    <!-- Event log -->
+    <div class="panel" id="event-panel">
+      <div class="panel-header">Events</div>
+      <div id="event-log"><!-- populated by viewer.js --></div>
+    </div>
+
+    </div><!-- /sidebar-main -->
+
+    <!-- Chat log — stays at bottom on narrow, becomes right column on wide -->
+    <div class="panel" id="chat-panel">
+      <div class="panel-header">Chat</div>
+      <div id="chat-log"><!-- populated by viewer.js --></div>
+    </div>
+
+  </div><!-- /sidebar -->
+
+</div><!-- /app -->
+
+<script src="viewer.js"></script>
+</body>
+</html>

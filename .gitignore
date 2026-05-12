@@ -1,0 +1,69 @@
+demos/
+
+# ── Python bytecode ───────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# ── Virtual environments ───────────────────────────────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+.env
+
+# ── Distribution / packaging ───────────────────────────────────────────────────
+dist/
+build/
+*.egg-info/
+*.egg
+MANIFEST
+
+# ── Testing & coverage ────────────────────────────────────────────────────────
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.tox/
+.nox/
+
+# ── Type checkers ─────────────────────────────────────────────────────────────
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# ── Project-specific: generated replay logs ───────────────────────────────────
+# These are output files produced by running main.py.  Students generate their
+# own; committing them would create unnecessary noise and large diffs.
+#
+# To commit a specific replay for sharing, use:
+#   git add -f my_interesting_game.json
+#
+replay*.json
+*.replay.json
+SPEC.md
+
+# ── macOS ─────────────────────────────────────────────────────────────────────
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# ── Windows ───────────────────────────────────────────────────────────────────
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# ── Editors & IDEs ────────────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.orig
+
+# ── Claude Code ───────────────────────────────────────────────────────────────
+# .claude/launch.json is intentionally tracked (shared project launch config).
+# settings.local.json contains per-user overrides and should stay local.
+.claude/settings.local.json

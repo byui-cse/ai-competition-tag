@@ -1,0 +1,577 @@
+/* =========================================================
+   Capture the Flag — Replay Viewer Styles
+   Dark theme, two-column layout: canvas left, sidebar right
+   ========================================================= */
+
+/* ── Reset & base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:          #0d1117;
+  --surface:     #161b22;
+  --border:      #30363d;
+  --text:        #e6edf3;
+  --text-muted:  #8b949e;
+  --accent:      #58a6ff;
+  --gold:        #f0b429;
+  --red:         #e74c3c;
+  --green:       #3fb950;
+
+  --sidebar-w:   300px;
+  --chat-w:      260px;
+  --panel-gap:   10px;
+  --panel-pad:   12px;
+  --radius:      6px;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  overflow: hidden;
+}
+
+/* ── App layout ── */
+#app {
+  display: flex;
+  height: 100vh;
+  gap: 0;
+}
+
+/* ── Canvas area ── */
+#canvas-container {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  padding: 12px;
+}
+
+#game-canvas {
+  display: block;
+  /* JS sets exact pixel size; CSS keeps it filling the container */
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* Loading overlay */
+#loading-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(13, 17, 23, 0.9);
+  z-index: 10;
+}
+#loading-overlay.hidden { display: none; }
+
+#loading-message {
+  font-size: 18px;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+
+/* ── Sidebar ── */
+#sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--panel-gap);
+  padding: 10px 10px 10px 0;
+  overflow-y: auto;
+  background: var(--bg);
+}
+
+/*
+ * Transparent wrapper at narrow widths — children render as direct flex
+ * children of #sidebar.  At wide widths (see media query) it becomes a
+ * real flex-column so #sidebar can switch to flex-row.
+ */
+#sidebar-main {
+  display: contents;
+}
+
+#title {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  padding: 4px 2px;
+  color: var(--text);
+}
+
+/* ── Panels ── */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--panel-pad);
+}
+
+.panel-header {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+/* ── Scoreboard ── */
+#scoreboard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.score-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 7px;
+  border-radius: 4px;
+  transition: background 0.1s;
+}
+
+.score-row.has-flag {
+  background: rgba(240, 180, 41, 0.12);
+  outline: 1px solid rgba(240, 180, 41, 0.35);
+}
+
+.agent-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.agent-name {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text);
+}
+
+.agent-score {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--text);
+  min-width: 36px;
+  text-align: right;
+}
+
+.flag-icon {
+  margin-left: 4px;
+  font-size: 14px;
+}
+
+/* ── Controls ── */
+#transport {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+#transport button,
+.speed-btn {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
+  cursor: pointer;
+  padding: 5px 9px;
+  font-size: 14px;
+  line-height: 1;
+  transition: background 0.1s, border-color 0.1s;
+}
+
+#transport button:hover,
+.speed-btn:hover {
+  background: #21262d;
+  border-color: var(--accent);
+}
+
+#btn-play {
+  min-width: 38px;
+  font-size: 16px;
+}
+
+/* Turn info */
+#turn-info {
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+#turn-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Slider */
+#turn-slider {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+
+/* Speed row */
+#speed-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.speed-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+#speed-buttons {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+
+.speed-btn {
+  font-size: 11px;
+  padding: 3px 7px;
+}
+
+.speed-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0d1117;
+  font-weight: 600;
+}
+
+/* ── Options ── */
+.option-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 0;
+  cursor: pointer;
+  color: var(--text);
+  user-select: none;
+}
+
+.option-row input[type="checkbox"] {
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* ── Event log ── */
+#event-log {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 180px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+#event-log:empty::after {
+  content: 'No events yet.';
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.event-row {
+  display: flex;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 2px 0;
+  border-bottom: 1px solid rgba(48, 54, 61, 0.5);
+}
+
+.event-turn {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+  min-width: 32px;
+}
+
+.event-text { flex: 1; }
+
+/* Event type colours */
+.event-pickup  { color: var(--gold); }
+.event-tag     { color: var(--red); }
+.event-respawn { color: var(--text-muted); }
+.event-timeout { color: #6e7681; }
+.event-error   { color: #f0883e; }
+
+/* ── Chat log ── */
+#chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 200px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+#chat-log:empty::after {
+  content: 'No messages yet.';
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* ── Scrollbar styling ── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #484f58; }
+
+/* ── Wide layout: chat becomes its own full-height column ── */
+@media (min-width: 1100px) {
+  #sidebar {
+    width: calc(var(--sidebar-w) + var(--panel-gap) + var(--chat-w));
+    flex-direction: row;
+    overflow-y: hidden;
+    align-items: stretch;
+  }
+
+  #sidebar-main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--panel-gap);
+    width: var(--sidebar-w);
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+
+  /* Event panel grows to fill leftover space in sidebar-main */
+  #event-panel {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #event-log {
+    max-height: none;
+    flex: 1;
+  }
+
+  /* Chat panel fills full height as its own column */
+  #chat-panel {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #chat-log {
+    max-height: none;
+    flex: 1;
+  }
+}
+/* ── Demo mode ── */
+
+#demo-indicator {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(88, 166, 255, 0.12);
+  border: 1px solid rgba(88, 166, 255, 0.35);
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  text-transform: uppercase;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#demo-indicator.hidden { display: none; }
+
+#demo-indicator-label {
+  padding: 0 4px;
+}
+
+.demo-nav-btn,
+#demo-nav-prev,
+#demo-nav-next {
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-size: 16px;
+  line-height: 1;
+  padding: 0 3px;
+  cursor: pointer;
+  border-radius: 3px;
+  opacity: 0.7;
+  transition: opacity 0.15s, background 0.15s;
+}
+#demo-nav-prev:hover,
+#demo-nav-next:hover {
+  opacity: 1;
+  background: rgba(88, 166, 255, 0.18);
+}
+
+/* ── Demo title screen (pre-game) ── */
+
+#demo-title-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(13, 17, 23, 0.92);
+  z-index: 200;
+}
+#demo-title-screen.hidden { display: none; }
+
+#demo-title-card {
+  text-align: center;
+  padding: 48px 64px;
+}
+
+#demo-title-game-label {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--text-muted);
+  margin-bottom: 24px;
+}
+
+#demo-title-matchup {
+  font-size: 56px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-shadow: 0 0 60px rgba(88, 166, 255, 0.25);
+}
+
+#demo-title-progress-track {
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  margin-top: 40px;
+  overflow: hidden;
+  width: 100%;
+}
+#demo-title-progress-bar {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+  width: 100%;
+}
+
+#demo-popup {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(13, 17, 23, 0.82);
+  z-index: 200;
+}
+#demo-popup.hidden { display: none; }
+
+#demo-popup-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 32px 52px;
+  text-align: center;
+  min-width: 320px;
+  max-width: 500px;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.7);
+}
+
+#demo-winner-text {
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--gold);
+  margin-bottom: 16px;
+  line-height: 1.2;
+}
+
+#demo-game-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.demo-popup-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--gold);
+  margin-bottom: 22px;
+}
+
+#demo-scores {
+  margin-bottom: 24px;
+}
+
+.demo-score-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 15px;
+}
+.demo-score-row:last-child { border-bottom: none; }
+
+.demo-rank {
+  font-weight: 700;
+  color: var(--text-muted);
+  min-width: 28px;
+  text-align: left;
+}
+.demo-team-name {
+  flex: 1;
+  text-align: left;
+  color: var(--text);
+  font-weight: 600;
+}
+.demo-team-score {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+#demo-progress-track {
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+#demo-progress-bar {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+  width: 100%;
+}
+
+#demo-next-label {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+/* MARKER-12345 */

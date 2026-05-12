@@ -1,0 +1,15 @@
+Audio Credits
+=============
+
+All sounds sourced from Pixabay (https://pixabay.com).
+Pixabay Content License: free for personal and commercial use, no attribution required.
+License details: https://pixabay.com/service/license-summary/
+
+acquire-flag.mp3
+  Creator : peekaboolabcreative
+  Source  : https://pixabay.com/sound-effects/?id=357605
+  Downloaded: 2025-06-09
+
+footstep.mp3
+  Creator : freesound_community
+  Source  : https://pixabay.com/sound-effects/footsteps-dirt-gravel-6823/

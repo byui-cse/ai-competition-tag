@@ -1,0 +1,18 @@
+Sprite Credits
+==============
+
+── World sprites (flag.svg, cactus.svg, tree.svg) ──────────────────────────────
+Original SVG artwork created for this project.
+No third-party assets. Public domain / CC0.
+
+── Character sprites (agents/agent1.png – agent6.png) ──────────────────────────
+Kenney Toon Characters 1
+  URL     : https://kenney.nl/assets/toon-characters-1
+  License : CC0 — no attribution required
+            https://creativecommons.org/publicdomain/zero/1.0/
+
+  One standing-pose frame was extracted from each of 6 characters in the pack
+  and saved as agent1.png – agent6.png.
+
+── Audio ────────────────────────────────────────────────────────────────────────
+See viewer/audio/CREDITS.txt

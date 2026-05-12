@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <!-- Ground shadow -->
+  <ellipse cx="90" cy="168" rx="22" ry="6" fill="#000" opacity="0.22"/>
+
+  <!-- Trunk outline -->
+  <rect x="76" y="118" width="28" height="50" rx="5" fill="#4a1a00"/>
+  <!-- Trunk fill -->
+  <rect x="79" y="121" width="22" height="46" rx="4" fill="#8B4513"/>
+  <!-- Trunk highlight -->
+  <rect x="83" y="124" width="7" height="38" rx="3" fill="#a0522d" opacity="0.65"/>
+
+  <!-- Canopy outlines (dark, 5px border around fills) -->
+  <circle cx="90"  cy="82" r="60" fill="#1a4726"/>
+  <circle cx="60"  cy="53" r="43" fill="#1a4726"/>
+  <circle cx="120" cy="57" r="39" fill="#1a4726"/>
+
+  <!-- Canopy fills -->
+  <circle cx="90"  cy="82" r="55" fill="#27ae60"/>
+  <circle cx="60"  cy="53" r="38" fill="#27ae60"/>
+  <circle cx="120" cy="57" r="34" fill="#27ae60"/>
+
+  <!-- Highlights -->
+  <circle cx="65"  cy="46" r="19" fill="#58d68d" opacity="0.48"/>
+  <circle cx="100" cy="62" r="23" fill="#58d68d" opacity="0.28"/>
+</svg>

@@ -1,0 +1,3 @@
+# Capture the Flag Game Engine
+# No external dependencies — standard library only.
+# Python 3.10+ required.
