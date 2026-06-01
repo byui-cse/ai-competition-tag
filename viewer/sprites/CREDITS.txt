@@ -1,8 +1,8 @@
 Sprite Credits
 ==============
 
-── World sprites (flag.svg, cactus.svg, tree.svg) ──────────────────────────────
-Original SVG artwork created for this project.
+── World sprites (flag.png, cactus.png, tree.png) ──────────────────────────────
+Original PNG artwork created for this project.
 No third-party assets. Public domain / CC0.
 
 ── Character sprites (agents/agent1.png – agent6.png) ──────────────────────────

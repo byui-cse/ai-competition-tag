@@ -241,8 +241,8 @@ class Renderer {
       const x = Math.round(obs.center[0]);
       const y = Math.round(obs.center[1]);
       return Math.abs(x * 73 + y * 37) % 2 === 0
-        ? 'sprites/world/cactus.svg'
-        : 'sprites/world/tree.svg';
+        ? 'sprites/world/cactus.png'
+        : 'sprites/world/tree.png';
     });
 
     // Pre-generate grass fleck positions (world units) deterministically
@@ -300,12 +300,12 @@ class Renderer {
     const ww = x1 - x0;
     const wh = y1 - y0;
 
-    // Grass base fill
-    ctx.fillStyle = '#c6e88c';
+    // Field base fill
+    ctx.fillStyle = '#8cc8ff';
     ctx.fillRect(x0, y0, ww, wh);
 
     // Subtle darker flecks
-    ctx.fillStyle = '#acd46a';
+    ctx.fillStyle = '#5aa7e8';
     for (const f of this.grassFlecks) {
       const [cx, cy] = this._toCanvas(f.x, f.y, tf);
       const r = f.r * tf.scale;
@@ -315,7 +315,7 @@ class Renderer {
     }
 
     // World border
-    ctx.strokeStyle = '#5a8a28';
+    ctx.strokeStyle = '#2f6f9f';
     ctx.lineWidth   = 2;
     ctx.strokeRect(x0, y0, ww, wh);
   }
@@ -345,7 +345,7 @@ class Renderer {
     const ctx = this.ctx;
     const [cx, cy] = this._toCanvas(pos[0], pos[1], tf);
     const r   = FLAG_SPRITE_HALF_WU * tf.scale;
-    const img = this.imgCache.get('sprites/world/flag.svg');
+    const img = this.imgCache.get('sprites/world/flag.png');
     if (img) {
       ctx.drawImage(img, cx - r, cy - r, r * 2, r * 2);
     } else {
@@ -381,7 +381,7 @@ class Renderer {
 
     // Carried flag — drawn first so character sprite renders on top
     if (agentData.has_flag) {
-      const flagImg  = this.imgCache.get('sprites/world/flag.svg');
+      const flagImg  = this.imgCache.get('sprites/world/flag.png');
       const flagR    = FLAG_SPRITE_HALF_WU * tf.scale;
       const offsetX  = FLAG_CARRY_OFFSET_WU * tf.scale;
       if (flagImg) {
@@ -673,9 +673,9 @@ async function initViewer(replay, demoConfig = null) {
 
   // ── Preload all sprite images ──────────────────────────────────────────────
   const spriteUrls = new Set([
-    'sprites/world/flag.svg',
-    'sprites/world/cactus.svg',
-    'sprites/world/tree.svg',
+    'sprites/world/flag.png',
+    'sprites/world/cactus.png',
+    'sprites/world/tree.png',
   ]);
   spriteMap.forEach(url => spriteUrls.add(url));
 

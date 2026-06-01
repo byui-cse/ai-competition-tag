@@ -301,12 +301,12 @@ class Renderer {
     const ww = x1 - x0;
     const wh = y1 - y0;
 
-    // Grass base fill
-    ctx.fillStyle = '#c6e88c';
+    // Field base fill
+    ctx.fillStyle = '#8cc8ff';
     ctx.fillRect(x0, y0, ww, wh);
 
     // Subtle darker flecks
-    ctx.fillStyle = '#acd46a';
+    ctx.fillStyle = '#5aa7e8';
     for (const f of this.grassFlecks) {
       const [cx, cy] = this._toCanvas(f.x, f.y, tf);
       const r = f.r * tf.scale;
@@ -316,7 +316,7 @@ class Renderer {
     }
 
     // World border
-    ctx.strokeStyle = '#5a8a28';
+    ctx.strokeStyle = '#2f6f9f';
     ctx.lineWidth   = 2;
     ctx.strokeRect(x0, y0, ww, wh);
   }
